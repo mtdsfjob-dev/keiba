@@ -438,6 +438,7 @@ function reasons(h,r){
   return '<div class="why"><h4>評価を上げた理由</h4>'+(up.length?up.map(row).join(""):'<div class="rf" style="font-size:12px;color:var(--mut)">ほかの馬より目立って良い点はありません</div>')
     +'<h4>評価を下げた理由</h4>'+(dn.length?dn.map(row).join(""):'<div class="rf" style="font-size:12px;color:var(--mut)">ほかの馬より目立って悪い点はありません</div>')+'</div>';
 }
+function niCm(y,x){if(!y||!y.cm)return "";return '<div class="note" style="font-size:14px;color:var(--fg,#e8edf3);margin:2px 0 8px"><b>'+(x&&x.od?x.pop+'番人気('+x.od.toFixed(1)+'倍)。':'')+esc(y.cm)+'</b></div>'}
 function niWhy(y){if(!y)return "";
   var t=function(a,u){if(!a||!a.length)return '<div class="rf" style="font-size:12px;color:var(--mut)">ほかの馬より目立って'+(u?'良い':'悪い')+'点はありません</div>';
     return '<table class="ctab"><tr><th class="l">項目</th><th>大きさ</th><th class="l">中身</th></tr>'+a.map(function(x){return '<tr><td class="l">'+esc(x[0])+'</td><td style="color:var(--'+(u?'up':'dn')+');font-weight:700">'+(u?'+':'−')+esc(x[1])+'</td><td class="l">'+esc(x[2])+'</td></tr>'}).join("")+'</table>'};
@@ -456,7 +457,7 @@ function horses(rid,F){
       +'<span class="hn"><span class="n1"><span class="nm">'+esc(H.nm)+'</span></span><span class="n2">'+mk+esc(H.l2)+'</span></span>'
       +'<span class="ev num">'+(x.live&&OLD?'<span class="rk">評価'+x.er+'位</span> <span class="pp">'+(x.q*100).toFixed(x.q<0.1?1:0)+'%</span>':(x.live&&ni[String(H.no)]?'<span class="rk">指標'+ni[String(H.no)].rk+'位'+(ni[String(H.no)].mk?' '+esc(ni[String(H.no)].mk):'')+'</span> <span class="pp">'+ni[String(H.no)].p.toFixed(1)+'%</span>':'<span class="rk">―</span>'))
       +'<br><span class="od">'+(x.od?x.od.toFixed(1)+'倍・'+x.pop+'番人気':(F.hasO?'':'オッズ発売前'))+'</span></span></button>'
-      +'<div class="hd">'+(OLD?reasons(H,F.r):niWhy(ni[String(H.no)]))
+      +'<div class="hd">'+(OLD?reasons(H,F.r):niCm(ni[String(H.no)],x)+niWhy(ni[String(H.no)]))
       +(H.chips.length?'<h4>今回</h4><div class="chips">'+H.chips.map(function(c){return '<span>'+esc(c)+'</span>'}).join("")+'</div>':"")
       +(H.runs.length?'<h4>近5走</h4><div class="runs"><table><tr><th>日付</th><th>場</th><th>条件</th><th>着</th><th>人気</th><th>上り</th><th>4角</th><th>騎手</th></tr>'
         +H.runs.map(function(r){return '<tr>'+r.map(function(v,i){return '<td'+(i===3?' class="f num"':' class="num"')+'>'+esc(v)+'</td>'}).join("")+'</tr>'}).join("")+'</table></div>':'<h4>近5走</h4><div class="ped">初出走</div>')
