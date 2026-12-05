@@ -204,6 +204,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 var C=null,NI={},CL={},OD={},OC={},HN={},RD={},PR={},RS={},PL={},S={day:null,pl:"all",rid:null,sort:"ev",open:{}};
 var KC={"固い":"hard","ふつう":"mid","荒れ":"wild"};
 var GW={"S":0};
+var OLD=false; /* 12/06: 前のモデルの表示とクラスターの指標を隠す。true で元どおり */
 function $(s){return document.querySelector(s)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function dlabel(d){var t=new Date(d+"T00:00:00");return (t.getMonth()+1)+"/"+t.getDate()+"("+"日月火水木金土"[t.getDay()]+")"}
@@ -345,15 +346,15 @@ function listView(){
     var r=C.races[rid],F=field(rid),k=kindOf(rid),p=PR[rid]||{},rs=resOf(rid),done=!!rs||(isT&&r.pt&&hm>r.pt);
     if(k)nk[k]++;var my=(p.kb||[]).length;if(my)nmy++;
     var tg=feats(rid,F).slice(0,2).map(function(x){return '<span class="tag">'+esc(x)+'</span>'}).join("");
-    var right=rs?'<span class="res num"><i>結果</i>'+rs.order.slice(0,3).map(function(t){return t[1]}).join("-")+'</span>':(my?'<span class="badge myo">妙味</span>':"");
+    var right=rs?'<span class="res num"><i>結果</i>'+rs.order.slice(0,3).map(function(t){return t[1]}).join("-")+'</span>':(OLD&&my?'<span class="badge myo">妙味</span>':"");
     h+='<li class="row'+(done?" done":"")+'" data-rid="'+esc(rid)+'">'
       +'<span class="t num">'+esc(r.pt)+'<small>'+esc(r.surf)+r.dist+'</small><small>'+F.live.length+'頭</small></span>'
       +'<div class="m"><div class="l1"><span class="vr">'+esc(r.pl)+r.r+'R</span>'+(r.gr?'<span class="gr">'+r.gr+'</span>':"")+'<span class="nm">'+esc(r.name||r.cls)+'</span></div>'
-      +'<div class="l2">'+planChip(rid)+niChip(rid)+cluChip(rid)+kindChip(k)+tg+'</div></div>'
+      +'<div class="l2">'+(OLD?planChip(rid):"")+niChip(rid)+(OLD?cluChip(rid)+kindChip(k)+tg:"")+'</div></div>'
       +'<div class="rt">'+right+'</div></li>';
   });
-  var sum='<div class="sum"><span>全<b>'+arr.length+'</b>レース</span><span>固い <b>'+nk["固い"]+'</b>・ふつう <b>'+nk["ふつう"]+'</b>・荒れ <b>'+nk["荒れ"]+'</b></span><span>妙味のあるレース <b>'+nmy+'</b></span></div>';
-  $("#main").innerHTML=planSum()+sum+(arr.length?'<ul class="list">'+h+'</ul>':'<div class="empty">この日のレースはありません</div>')+about();
+  var sum='<div class="sum"><span>全<b>'+arr.length+'</b>レース</span>'+(OLD?'<span>固い <b>'+nk["固い"]+'</b>・ふつう <b>'+nk["ふつう"]+'</b>・荒れ <b>'+nk["荒れ"]+'</b></span><span>妙味のあるレース <b>'+nmy+'</b></span>':'')+'</div>';
+  $("#main").innerHTML=(OLD?planSum():"")+sum+(arr.length?'<ul class="list">'+h+'</ul>':'<div class="empty">この日のレースはありません</div>')+about();
 }
 /* 本線: 評価の上位どおり。このレースの見込みは評価の確率からの計算(Harville)。過去の成績は同じ性格のレース(2022〜26年) */
 function hon(rid,F){
@@ -439,43 +440,43 @@ function reasons(h,r){
 }
 function horses(rid,F){
   var p=PR[rid]||{},ana=p.ana||[],dang=p.dang||[];
-  var list=F.hs.slice();
-  if(S.sort==="ev")list.sort(function(a,b){return (b.live-a.live)||(b.q-a.q)});else list.sort(function(a,b){return a.h.no-b.h.no});
-  var h='<div class="sec"><div class="sh"><h2>出走馬</h2><div class="sort"><button data-sort="ev" aria-pressed="'+(S.sort==="ev")+'">評価順</button><button data-sort="no" aria-pressed="'+(S.sort==="no")+'">馬番順</button></div></div><div class="hs">';
+  var list=F.hs.slice(),ni=(NI[rid]&&NI[rid].hs)||{};function nr(x){var y=ni[String(x.h.no)];return y?y.rk:99}
+  if(S.sort==="ev")list.sort(function(a,b){return (b.live-a.live)||(OLD?(b.q-a.q):(nr(a)-nr(b)))});else list.sort(function(a,b){return a.h.no-b.h.no});
+  var h='<div class="sec"><div class="sh"><h2>出走馬</h2><div class="sort"><button data-sort="ev" aria-pressed="'+(S.sort==="ev")+'">'+(OLD?'評価順':'指標順')+'</button><button data-sort="no" aria-pressed="'+(S.sort==="no")+'">馬番順</button></div></div><div class="hs">';
   list.forEach(function(x){
     var H=x.h,key=rid+"|"+H.no,op=!!S.open[key];
-    var mk=!x.live?'<span class="mk out">取消</span>':(ana.indexOf(H.no)>=0?'<span class="mk ana">人気薄に高評価</span>':(dang.indexOf(H.no)>=0?'<span class="mk dang">人気に評価が届かない</span>':""));
+    var mk=!x.live?'<span class="mk out">取消</span>':(OLD&&ana.indexOf(H.no)>=0?'<span class="mk ana">人気薄に高評価</span>':(OLD&&dang.indexOf(H.no)>=0?'<span class="mk dang">人気に評価が届かない</span>':""));
     h+='<div class="h'+(op?" open":"")+(x.live?"":" scr")+'"><button class="hsum" data-h="'+esc(key)+'" aria-expanded="'+op+'">'
       +'<span class="wk num" style="background:'+esc(H.wb)+';color:'+esc(H.wc)+'">'+H.no+'</span>'
       +'<span class="hn"><span class="n1"><span class="nm">'+esc(H.nm)+'</span></span><span class="n2">'+mk+esc(H.l2)+'</span></span>'
-      +'<span class="ev num">'+(x.live?'<span class="rk">評価'+x.er+'位</span> <span class="pp">'+(x.q*100).toFixed(x.q<0.1?1:0)+'%</span>':'<span class="rk">―</span>')
+      +'<span class="ev num">'+(x.live&&OLD?'<span class="rk">評価'+x.er+'位</span> <span class="pp">'+(x.q*100).toFixed(x.q<0.1?1:0)+'%</span>':(x.live&&ni[String(H.no)]?'<span class="rk">指標'+ni[String(H.no)].rk+'位'+(ni[String(H.no)].mk?' '+esc(ni[String(H.no)].mk):'')+'</span> <span class="pp">'+ni[String(H.no)].p.toFixed(1)+'%</span>':'<span class="rk">―</span>'))
       +'<br><span class="od">'+(x.od?x.od.toFixed(1)+'倍・'+x.pop+'番人気':(F.hasO?'':'オッズ発売前'))+'</span></span></button>'
-      +'<div class="hd">'+reasons(H,F.r)
+      +'<div class="hd">'+(OLD?reasons(H,F.r):'')
       +(H.chips.length?'<h4>今回</h4><div class="chips">'+H.chips.map(function(c){return '<span>'+esc(c)+'</span>'}).join("")+'</div>':"")
       +(H.runs.length?'<h4>近5走</h4><div class="runs"><table><tr><th>日付</th><th>場</th><th>条件</th><th>着</th><th>人気</th><th>上り</th><th>4角</th><th>騎手</th></tr>'
         +H.runs.map(function(r){return '<tr>'+r.map(function(v,i){return '<td'+(i===3?' class="f num"':' class="num"')+'>'+esc(v)+'</td>'}).join("")+'</tr>'}).join("")+'</table></div>':'<h4>近5走</h4><div class="ped">初出走</div>')
       +(H.ped.length?'<h4>血統</h4><div class="ped">'+H.ped.map(esc).join("<br>")+'</div>':"")
       +'</div></div>';
   });
-  return h+'</div><div class="note">「評価」はオッズを見ない計算で出した1着の見込みです(今走る馬だけで合計100%)。上げた理由・下げた理由は、この評価の計算を項目のまとまりごとに分けたもので、同じレースのほかの馬と比べて上か下かを表します。</div></div>';
+  return h+'</div><div class="note">'+(OLD?'「評価」はオッズを見ない計算で出した1着の見込みです(今走る馬だけで合計100%)。上げた理由・下げた理由は、この評価の計算を項目のまとまりごとに分けたもので、同じレースのほかの馬と比べて上か下かを表します。':'「指標」は上の「新しい指標」と同じ順位と勝つ確率です(オッズは使っていない。取消の馬も含めて計算)。')+'</div></div>';
 }
 function raceView(rid){
   var F=field(rid),r=F.r,k=kindOf(rid),p=PR[rid]||{};
   var tg=feats(rid,F).map(function(x){return '<span class="tag">'+esc(x)+'</span>'}).join("");
   var h='<div class="rh"><div class="ttl"><h1>'+esc(r.pl)+r.r+'R '+esc(r.name||r.cls)+'</h1>'+(r.gr?'<span class="gr">'+r.gr+'</span>':"")+'</div>'
     +'<div class="meta num">'+esc(dlabel(r.day))+' '+esc(r.pt)+'発走・'+esc(r.surf)+r.dist+'m'+(r.course?'('+esc(r.course)+')':'')+'・'+F.live.length+'頭'+(r.name?'・'+esc(r.cls):'')+'</div>'
-    +'<div class="tags">'+niChip(rid)+cluChip(rid)+kindChip(k)+tg+'</div>'
-    +(p.c5!=null?'<div class="note">性格は単勝オッズで決めています。人気どおりなら上位5組の三連複で決まる見込みが '+Math.round(p.c5*100)+'%(固い=56%以上、荒れ=28%未満)。</div>':'')+'</div>';
+    +'<div class="tags">'+niChip(rid)+(OLD?cluChip(rid)+kindChip(k)+tg:"")+'</div>'
+    +(OLD&&p.c5!=null?'<div class="note">性格は単勝オッズで決めています。人気どおりなら上位5組の三連複で決まる見込みが '+Math.round(p.c5*100)+'%(固い=56%以上、荒れ=28%未満)。</div>':'')+'</div>';
   h+=result(rid);
   h+=niSec(rid,F);
-  h+=planSec(rid);
-  h+=hintSec(rid);
-  h+='<div class="sec"><div class="sh"><h2>推奨の買い目</h2><small>金額はご自身で</small></div>'+(PR[rid]||F.hasO?myo(rid)+hon(rid,F):hon(rid,F)+'<div class="note">妙味の買い目は、当日のオッズが出てから表示します。</div>')+'</div>';
-  h+=cluSec(rid,F);
+  if(OLD)h+=planSec(rid);
+  if(OLD)h+=hintSec(rid);
+  if(OLD)h+='<div class="sec"><div class="sh"><h2>推奨の買い目</h2><small>金額はご自身で</small></div>'+(PR[rid]||F.hasO?myo(rid)+hon(rid,F):hon(rid,F)+'<div class="note">妙味の買い目は、当日のオッズが出てから表示します。</div>')+'</div>';
+  if(OLD)h+=cluSec(rid,F);
   h+=horses(rid,F);
   $("#main").innerHTML=h;
 }
-function about(){return '<div class="about"><b>RACE LENS について</b><br>評価はオッズ・人気・予想家の印を使わず、過去走・コース・騎手・調教・血統などから出した1着の見込みです。オッズは、レースの性格(固い・ふつう・荒れ)と、評価と人気のずれを見るためだけに使っています。<br><b>本線</b>は評価の上位どおりの、当たりやすい買い目。<b>妙味</b>は、過去5年に100円が100円を超えて戻った形のレースだけに出す買い目です。どちらも金額は出しません。<br><a href="guide.html" style="color:var(--acc);font-weight:700">使い方を詳しく見る →</a></div>'}
+function about(){if(!OLD)return '<div class="about"><b>RACE LENS について</b><br>「新しい指標」は、オッズ・人気・予想家の印を使わず、過去走・コース・騎手・調教・血統などから出した順位と勝つ確率です。荒れ度(固い・ふつう・荒れ)は、指標の上位3頭にどれだけ確率が集まっているかで分けています。★・△は、3着以内に来るかだけを見た計算との順位の差です。</div>';return '<div class="about"><b>RACE LENS について</b><br>評価はオッズ・人気・予想家の印を使わず、過去走・コース・騎手・調教・血統などから出した1着の見込みです。オッズは、レースの性格(固い・ふつう・荒れ)と、評価と人気のずれを見るためだけに使っています。<br><b>本線</b>は評価の上位どおりの、当たりやすい買い目。<b>妙味</b>は、過去5年に100円が100円を超えて戻った形のレースだけに出す買い目です。どちらも金額は出しません。<br><a href="guide.html" style="color:var(--acc);font-weight:700">使い方を詳しく見る →</a></div>'}
 /* ===== 記録(買った馬券)。今までのアプリと同じ保存の形 ===== */
 var LK="keiba_ledger_v1",DK="keiba_ledger_del",SK="keiba_sync_v1",LSC="day",LAMT=100,SYN={msg:"",busy:false};
 var NEED={"単勝":1,"複勝":1,"枠連":2,"馬連":2,"ワイド":2,"馬単":2,"三連複":3,"三連単":3},ORD={"馬単":1,"三連単":1},KINDS=["単勝","複勝","枠連","馬連","ワイド","馬単","三連複","三連単"];
