@@ -243,16 +243,16 @@ function feats(rid,F){
 function cluChip(rid){var c=CL[rid];if(!c)return "";var h="";
   if(c.rpt!=null&&c.rpt!=="")h+='<span class="k clu">RPT '+esc(c.rpt)+'</span>';
   if(c.rs!=null)h+='<span class="k clu">RS '+c.rs+'</span>';return h}
-function niChip(rid){var n=NI[rid];if(!n)return "";return '<span class="k '+KC[n.ar]+'">新指標 '+esc(n.ar)+'</span>'}
+function niChip(rid){var n=NI[rid];if(!n)return "";return '<span class="k '+KC[n.ar]+'">予想 '+esc(n.ar)+'</span>'}
 function niSec(rid,F){var n=NI[rid];if(!n||!n.hs)return "";
   var lv={};F.hs.forEach(function(x){lv[String(x.h.no)]={live:x.live,nm:x.h.nm}});
   var rows=Object.keys(n.hs).map(function(k){return {no:k,y:n.hs[k],x:lv[k]||{live:true,nm:""}}}).sort(function(a,b){return a.y.rk-b.y.rk});
-  var h='<div class="sec"><div class="sh"><h2>新しい指標</h2><small>順位の順・オッズは使っていない</small></div>';
-  h+='<div class="note">荒れ度 <b>'+esc(n.ar)+'</b>(過去、この見立てのレースで三連複が1万円以上だった割合 約'+n.arp+'%)。指標1位が3着以内に来た割合(過去、同じ確率の帯) <b>'+n.t1+'%</b>。</div>';
-  h+='<div style="overflow-x:auto"><table class="ctab num"><tr><th>順位</th><th>印</th><th>馬</th><th class="l">名前</th><th>勝つ</th></tr>';
-  rows.forEach(function(o){var dead=!o.x.live;h+='<tr'+(dead?' style="opacity:.4"':'')+'><td>'+o.y.rk+'</td><td>'+esc(o.y.mk||'')+'</td><td>'+o.no+'</td><td class="l">'+esc(o.x.nm||'')+(dead?'(取消)':'')+'</td><td>'+o.y.p.toFixed(1)+'%</td></tr>';
-    if(o.y.rk===n.half)h+='<tr><td colspan="5" class="l" style="color:var(--dim)">── ここまで上半分('+n.half+'位まで) ──</td></tr>'});
-  return h+'</table></div><div class="note">★=指標2位〜上半分の馬で、「3着以内に来るか」だけを見た計算では順位が2つ以上上の馬(3着内向き。同じ順位の馬より3着以内が約5〜6ポイント多い)。★★=3つ以上上(約7〜9ポイント多い)。△=2つ以上下(約6ポイント少ない)。どれも2025・2026年の結果で確かめた。荒れ度=指標の上位3頭にどれだけ確率が集まっているか(固い・ふつう・荒れ)。</div></div>'}
+  var h='<div class="sec"><div class="sh"><h2>予想</h2><small>'+(n.src==='指標'?'オッズ前・指標だけ':'人気+指標の直し・'+esc(n.upd||'')+'のオッズ')+'</small></div>';
+  h+='<div class="note">荒れ度 <b>'+esc(n.ar)+'</b>(過去、この見立てのレースで三連複が1万円以上だった割合 約'+n.arp+'%)。予想1位が3着以内に来た割合(過去、同じ確率の帯) <b>'+n.t1+'%</b>。</div>';
+  h+='<div style="overflow-x:auto"><table class="ctab num"><tr><th>順位</th><th>印</th><th>馬</th><th class="l">名前</th><th>勝つ</th><th>指標</th></tr>';
+  rows.forEach(function(o){var dead=!o.x.live;h+='<tr'+(dead?' style="opacity:.4"':'')+'><td>'+o.y.rk+'</td><td>'+esc(o.y.mk||'')+'</td><td>'+o.no+'</td><td class="l">'+esc(o.x.nm||'')+(dead?'(取消)':'')+'</td><td>'+o.y.p.toFixed(1)+'%</td><td>'+(o.y.ik?o.y.ik+'位':'')+'</td></tr>';
+    if(o.y.rk===n.half)h+='<tr><td colspan="6" class="l" style="color:var(--dim)">── ここまで上半分('+n.half+'位まで) ──</td></tr>'});
+  return h+'</table></div><div class="note">予想=人気(単勝オッズ)に、指標から学んだ小さな直しを足した勝つ確率。指標だけの確率は過去5年、毎月、人気より当たりが悪かったため、人気を土台にしている。オッズが出る前は指標だけ。★=予想2位〜上半分の馬で、「3着以内に来るか」だけを見た計算では順位が2つ以上上の馬(同じ人気の馬より3着以内が約4ポイント多い)。★★=3つ以上上(約4〜5ポイント多い)。△=2つ以上下(約4ポイント少ない)。どれも2025・2026年の結果で確かめた。荒れ度=予想の上位3頭にどれだけ確率が集まっているか。「指標」の列は参考(オッズを使わない順位)。</div></div>'}
 function cluSec(rid,F){var c=CL[rid];if(!c||!c.hs)return "";
   var rows=F.hs.map(function(x){var y=c.hs[String(x.h.no)]||{};return {x:x,y:y}}).filter(function(o){return o.x.live});
   rows.sort(function(a,b){return (a.y.cr||99)-(b.y.cr||99)});
@@ -448,14 +448,14 @@ function horses(rid,F){
   var p=PR[rid]||{},ana=p.ana||[],dang=p.dang||[];
   var list=F.hs.slice(),ni=(NI[rid]&&NI[rid].hs)||{};function nr(x){var y=ni[String(x.h.no)];return y?y.rk:99}
   if(S.sort==="ev")list.sort(function(a,b){return (b.live-a.live)||(OLD?(b.q-a.q):(nr(a)-nr(b)))});else list.sort(function(a,b){return a.h.no-b.h.no});
-  var h='<div class="sec"><div class="sh"><h2>出走馬</h2><div class="sort"><button data-sort="ev" aria-pressed="'+(S.sort==="ev")+'">'+(OLD?'評価順':'指標順')+'</button><button data-sort="no" aria-pressed="'+(S.sort==="no")+'">馬番順</button></div></div><div class="hs">';
+  var h='<div class="sec"><div class="sh"><h2>出走馬</h2><div class="sort"><button data-sort="ev" aria-pressed="'+(S.sort==="ev")+'">'+(OLD?'評価順':'予想順')+'</button><button data-sort="no" aria-pressed="'+(S.sort==="no")+'">馬番順</button></div></div><div class="hs">';
   list.forEach(function(x){
     var H=x.h,key=rid+"|"+H.no,op=!!S.open[key];
     var mk=!x.live?'<span class="mk out">取消</span>':(OLD&&ana.indexOf(H.no)>=0?'<span class="mk ana">人気薄に高評価</span>':(OLD&&dang.indexOf(H.no)>=0?'<span class="mk dang">人気に評価が届かない</span>':""));
     h+='<div class="h'+(op?" open":"")+(x.live?"":" scr")+'"><button class="hsum" data-h="'+esc(key)+'" aria-expanded="'+op+'">'
       +'<span class="wk num" style="background:'+esc(H.wb)+';color:'+esc(H.wc)+'">'+H.no+'</span>'
       +'<span class="hn"><span class="n1"><span class="nm">'+esc(H.nm)+'</span></span><span class="n2">'+mk+esc(H.l2)+'</span></span>'
-      +'<span class="ev num">'+(x.live&&OLD?'<span class="rk">評価'+x.er+'位</span> <span class="pp">'+(x.q*100).toFixed(x.q<0.1?1:0)+'%</span>':(x.live&&ni[String(H.no)]?'<span class="rk">指標'+ni[String(H.no)].rk+'位'+(ni[String(H.no)].mk?' '+esc(ni[String(H.no)].mk):'')+'</span> <span class="pp">'+ni[String(H.no)].p.toFixed(1)+'%</span>':'<span class="rk">―</span>'))
+      +'<span class="ev num">'+(x.live&&OLD?'<span class="rk">評価'+x.er+'位</span> <span class="pp">'+(x.q*100).toFixed(x.q<0.1?1:0)+'%</span>':(x.live&&ni[String(H.no)]?'<span class="rk">予想'+ni[String(H.no)].rk+'位'+(ni[String(H.no)].mk?' '+esc(ni[String(H.no)].mk):'')+'</span> <span class="pp">'+ni[String(H.no)].p.toFixed(1)+'%</span>':'<span class="rk">―</span>'))
       +'<br><span class="od">'+(x.od?x.od.toFixed(1)+'倍・'+x.pop+'番人気':(F.hasO?'':'オッズ発売前'))+'</span></span></button>'
       +'<div class="hd">'+(OLD?reasons(H,F.r):niCm(ni[String(H.no)],x)+niWhy(ni[String(H.no)]))
       +(H.chips.length?'<h4>今回</h4><div class="chips">'+H.chips.map(function(c){return '<span>'+esc(c)+'</span>'}).join("")+'</div>':"")
@@ -464,7 +464,7 @@ function horses(rid,F){
       +(H.ped.length?'<h4>血統</h4><div class="ped">'+H.ped.map(esc).join("<br>")+'</div>':"")
       +'</div></div>';
   });
-  return h+'</div><div class="note">'+(OLD?'「評価」はオッズを見ない計算で出した1着の見込みです(今走る馬だけで合計100%)。上げた理由・下げた理由は、この評価の計算を項目のまとまりごとに分けたもので、同じレースのほかの馬と比べて上か下かを表します。':'「指標」は上の「新しい指標」と同じ順位と勝つ確率です(オッズは使っていない。取消の馬も含めて計算)。')+'</div></div>';
+  return h+'</div><div class="note">'+(OLD?'「評価」はオッズを見ない計算で出した1着の見込みです(今走る馬だけで合計100%)。上げた理由・下げた理由は、この評価の計算を項目のまとまりごとに分けたもので、同じレースのほかの馬と比べて上か下かを表します。':'「予想」は上の「予想」と同じ順位と勝つ確率です(人気+指標の直し。取消の馬も含めて計算)。')+'</div></div>';
 }
 function raceView(rid){
   var F=field(rid),r=F.r,k=kindOf(rid),p=PR[rid]||{};
@@ -482,7 +482,7 @@ function raceView(rid){
   h+=horses(rid,F);
   $("#main").innerHTML=h;
 }
-function about(){if(!OLD)return '<div class="about"><b>RACE LENS について</b><br>「新しい指標」は、オッズ・人気・予想家の印を使わず、過去走・コース・騎手・調教・血統などから出した順位と勝つ確率です。荒れ度(固い・ふつう・荒れ)は、指標の上位3頭にどれだけ確率が集まっているかで分けています。★・△は、3着以内に来るかだけを見た計算との順位の差です。</div>';return '<div class="about"><b>RACE LENS について</b><br>評価はオッズ・人気・予想家の印を使わず、過去走・コース・騎手・調教・血統などから出した1着の見込みです。オッズは、レースの性格(固い・ふつう・荒れ)と、評価と人気のずれを見るためだけに使っています。<br><b>本線</b>は評価の上位どおりの、当たりやすい買い目。<b>妙味</b>は、過去5年に100円が100円を超えて戻った形のレースだけに出す買い目です。どちらも金額は出しません。<br><a href="guide.html" style="color:var(--acc);font-weight:700">使い方を詳しく見る →</a></div>'}
+function about(){if(!OLD)return '<div class="about"><b>RACE LENS について</b><br>「予想」は、人気(単勝オッズ)を土台に、過去走・コース・騎手・調教・血統などから出した指標で小さく直した勝つ確率と順位です。予想家の印は使いません。荒れ度(固い・ふつう・荒れ)は、予想の上位3頭にどれだけ確率が集まっているかで分けています。★・△は、3着以内に来るかだけを見た計算との順位の差です。</div>';return '<div class="about"><b>RACE LENS について</b><br>評価はオッズ・人気・予想家の印を使わず、過去走・コース・騎手・調教・血統などから出した1着の見込みです。オッズは、レースの性格(固い・ふつう・荒れ)と、評価と人気のずれを見るためだけに使っています。<br><b>本線</b>は評価の上位どおりの、当たりやすい買い目。<b>妙味</b>は、過去5年に100円が100円を超えて戻った形のレースだけに出す買い目です。どちらも金額は出しません。<br><a href="guide.html" style="color:var(--acc);font-weight:700">使い方を詳しく見る →</a></div>'}
 /* ===== 記録(買った馬券)。今までのアプリと同じ保存の形 ===== */
 var LK="keiba_ledger_v1",DK="keiba_ledger_del",SK="keiba_sync_v1",LSC="day",LAMT=100,SYN={msg:"",busy:false};
 var NEED={"単勝":1,"複勝":1,"枠連":2,"馬連":2,"ワイド":2,"馬単":2,"三連複":3,"三連単":3},ORD={"馬単":1,"三連単":1},KINDS=["単勝","複勝","枠連","馬連","ワイド","馬単","三連複","三連単"];
